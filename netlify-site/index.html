@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>BaltyGram for Android</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#fff;--surface:#f8fafc;--text:#111827;--muted:#64748b;--border:#e2e8f0;--mint:#34d399;--ink:#052e22}
+    @media(prefers-color-scheme:dark){:root{--bg:#0b0f14;--surface:#121821;--text:#e6edf3;--muted:#94a3b8;--border:#263241}}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,520px);padding:34px;border:1px solid var(--border);border-radius:22px;background:var(--surface)}
+    .brand{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    h1{font-size:clamp(34px,8vw,48px);line-height:1.05;letter-spacing:-.05em;margin:18px 0 12px}
+    p{color:var(--muted)}.download{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;padding:13px 20px;border-radius:10px;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none}
+    .note{font-size:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+    a.site{color:var(--text);font-weight:700}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">BaltyGram · Android</div>
+    <h1>Good finds.<br>Great ideas.</h1>
+    <p>Discover games, apps, software and creator tools in the BaltyGram Android app.</p>
+    <a class="download" href="/downloads/baltygram.apk" download>Download Android APK ↗</a>
+    <p class="note">This is a debug build for testing. Android may ask you to confirm installation from your browser. Only install builds you trust. Visit <a class="site" href="https://baltygram.site">baltygram.site</a> for the main platform.</p>
+  </main>
+</body>
+</html>

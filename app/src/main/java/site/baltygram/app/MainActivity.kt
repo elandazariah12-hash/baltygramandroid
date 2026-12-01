@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -181,7 +182,7 @@ fun HomeScreen(listings:List<Listing>,onOpen:(Listing)->Unit,onExplore:()->Unit)
    item { DiscoveryRow("Trending now",listings.take(10),onOpen) }
    val games=listings.filter{it.type.contains("game",true)}
    if(games.isNotEmpty()) item { DiscoveryRow("Popular games",games.take(10),onOpen) }
-   item { DiscoveryRow("New releases",listings.sortedByDescending{it.createdAtOrder()}.take(10),onOpen) }
+   item { DiscoveryRow("New releases",listings.take(10),onOpen) }
    item { DiscoveryRow("Explore everything",listings.take(20),onOpen) }
   }
   item {
@@ -194,7 +195,6 @@ fun HomeScreen(listings:List<Listing>,onOpen:(Listing)->Unit,onExplore:()->Unit)
  }
 }
 
-private fun Listing.createdAtOrder():Long = downloads
 
 @Composable
 fun FeatureTile(kicker:String,title:String,modifier:Modifier=Modifier,onClick:()->Unit){

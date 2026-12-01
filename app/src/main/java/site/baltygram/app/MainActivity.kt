@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-data class Listing(val id:String,val name:String,val description:String,val type:String,val icon:String="",val versionId:String="",val externalUrl:String="",val slug:String="",val cover:String="",val publisher:String="",val downloads:Long=0)
+data class Listing(val id:String,val name:String,val description:String,val type:String,val icon:String="",val versionId:String="",val externalUrl:String="",val slug:String="",val cover:String="",val publisher:String="",val downloads:Long=0,val createdAt:String="")
 data class Community(val id:String,val name:String,val description:String)
 data class Notice(val id:String,val title:String,val body:String)
 

@@ -8,18 +8,21 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-data class Listing(val id:String,val name:String,val description:String,val type:String,val icon:String="",val versionId:String="",val externalUrl:String="")
+data class Listing(val id:String,val name:String,val description:String,val type:String,val icon:String="",val versionId:String="",val externalUrl:String="",val slug:String="",val cover:String="",val publisher:String="",val downloads:Long=0)
 data class Community(val id:String,val name:String,val description:String)
 data class Notice(val id:String,val title:String,val body:String)
 
@@ -157,15 +160,91 @@ fun BaltyGramApp(openUrl:(String)->Unit){
 
 @Composable
 fun HomeScreen(listings:List<Listing>,onOpen:(Listing)->Unit,onExplore:()->Unit){
- LazyColumn(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-  item{
-   Text("Discover digital tools.",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-   Text("Games, apps, software and resources from developers.",color=MaterialTheme.colorScheme.onSurfaceVariant)
-   Button(onClick=onExplore){Text("Explore catalogue")}
-   Text("Featured discoveries",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+ LazyColumn(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(20.dp),contentPadding=PaddingValues(bottom=28.dp)){
+  item {
+   Column(Modifier.fillMaxWidth().padding(horizontal=18.dp, vertical=16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+    Text("THE INDEPENDENT DISCOVERY HUB",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+    Text("Good finds.\nGreat ideas.",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.ExtraBold)
+    Text("Explore games, apps and creative tools made by people building things worth sharing.",color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Button(onClick=onExplore){Text("Explore BaltyGram  ↗")}
+    Text("GAMES   ·   APPS   ·   AI & CREATOR TOOLS",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+   }
   }
-  if(listings.isEmpty()) item{Text("No approved listings yet. Refresh when your catalogue is populated.")}
-  items(listings.take(30)){ListingCard(it){onOpen(it)}}
+  item {
+   Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    FeatureTile("CREATE SOMETHING","Tools for your next big idea.",Modifier.weight(1f),onExplore)
+    FeatureTile("FIND YOUR NEXT PLAY","Fresh games. New worlds.",Modifier.weight(1f),onExplore)
+   }
+  }
+  if(listings.isEmpty()) item { Text("No approved listings yet. Refresh when your catalogue is populated.",Modifier.padding(18.dp)) }
+  else {
+   item { DiscoveryRow("Trending now",listings.take(10),onOpen) }
+   val games=listings.filter{it.type.contains("game",true)}
+   if(games.isNotEmpty()) item { DiscoveryRow("Popular games",games.take(10),onOpen) }
+   item { DiscoveryRow("New releases",listings.sortedByDescending{it.createdAtOrder()}.take(10),onOpen) }
+   item { DiscoveryRow("Explore everything",listings.take(20),onOpen) }
+  }
+  item {
+   Column(Modifier.fillMaxWidth().padding(horizontal=18.dp).padding(top=4.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Text("Made something? Share it.",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    Text("Upload your game, app or tool and submit it for review.",color=MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedButton(onClick=onExplore){Text("Discover BaltyGram")}
+   }
+  }
+ }
+}
+
+private fun Listing.createdAtOrder():Long = downloads
+
+@Composable
+fun FeatureTile(kicker:String,title:String,modifier:Modifier=Modifier,onClick:()->Unit){
+ Card(modifier.clickable{onClick()},colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceVariant)){
+  Column(Modifier.fillMaxWidth().heightIn(min=124.dp).padding(14.dp),verticalArrangement=Arrangement.SpaceBetween){
+   Text(kicker,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
+   Text(title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+   Text("Explore  ↗",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
+  }
+ }
+}
+
+@Composable
+fun DiscoveryRow(title:String,items:List<Listing>,onOpen:(Listing)->Unit){
+ if(items.isEmpty()) return
+ Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
+  Row(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalArrangement=Arrangement.SpaceBetween){
+   Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+   Text("See all",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+  }
+  LazyRow(contentPadding=PaddingValues(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+   items(items){item->DiscoveryCard(item){onOpen(item)}}
+  }
+ }
+}
+
+@Composable
+fun DiscoveryCard(item:Listing,onOpen:()->Unit){
+ Card(Modifier.width(260.dp)){
+  Column {
+   if(item.cover.isNotBlank()){
+    AsyncImage(model=item.cover,contentDescription=null,modifier=Modifier.fillMaxWidth().height(126.dp).clickable{onOpen()},contentScale=ContentScale.Crop)
+   }else{
+    Box(Modifier.fillMaxWidth().height(126.dp).clickable{onOpen()},contentAlignment=Alignment.Center){
+     Text(item.name.take(2).uppercase(),style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.ExtraBold)
+    }
+   }
+   Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    if(item.icon.isNotBlank()) AsyncImage(model=item.icon,contentDescription=null,modifier=Modifier.size(40.dp),contentScale=ContentScale.Crop)
+    Column(Modifier.weight(1f).clickable{onOpen()}){
+     Text(item.name,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,maxLines=1)
+     Text(item.publisher.ifBlank{item.type},style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1)
+    }
+   }
+   Text(item.description,Modifier.padding(horizontal=12.dp),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=2)
+   Row(Modifier.fillMaxWidth().padding(horizontal=10.dp, vertical=6.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+    Text("↓ ${item.downloads} downloads",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick=onOpen,contentPadding=PaddingValues(horizontal=12.dp,vertical=2.dp)){Text("Get  ↗")}
+   }
+  }
  }
 }
 
@@ -185,10 +264,15 @@ fun ExploreScreen(listings:List<Listing>,query:String,onQuery:(String)->Unit,fil
 @Composable
 fun ListingCard(item:Listing,onClick:()->Unit){
  Card(Modifier.fillMaxWidth().clickable{onClick()}){
-  Column(Modifier.padding(16.dp)){
-   Text(item.name,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-   Text(item.type,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-   Text(item.description,maxLines=3,color=MaterialTheme.colorScheme.onSurfaceVariant)
+  Row(Modifier.padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+   if(item.icon.isNotBlank()) AsyncImage(model=item.icon,contentDescription=null,modifier=Modifier.size(54.dp),contentScale=ContentScale.Crop)
+   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
+    Text(item.name,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+    Text(item.publisher.ifBlank{item.type},style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
+    Text(item.description,maxLines=2,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+    Text("↓ ${item.downloads} downloads",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+   }
+   TextButton(onClick=onClick){Text("Get")}
   }
  }
 }
